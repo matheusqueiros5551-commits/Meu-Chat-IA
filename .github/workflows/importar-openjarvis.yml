@@ -1,0 +1,28 @@
+name: Importar OpenJarvis
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/importar-openjarvis.yml
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Abrir Meu Chat IA
+        uses: actions/checkout@v4
+      - name: Copiar projeto completo sem alterar o chat
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-tree -d --name-only HEAD | grep -Fxq OpenJarvis; then
+            echo "A pasta OpenJarvis já existe. Nada foi sobrescrito."
+            exit 1
+          fi
+          git fetch --depth=1 https://github.com/open-jarvis/OpenJarvis.git f433fa85515901390ea22cc4846a4bdedcffefe4
+          git read-tree --prefix=OpenJarvis/ -u FETCH_HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Adiciona OpenJarvis completo em pasta separada"
+          git push origin HEAD:main
